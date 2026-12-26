@@ -13,5 +13,7 @@
   "outbound_preferred_stops": 0,
   "inbound_preferred_stops": 1,
   "currency": "KRW",
-  "schedule_kst": "09:00"
+  "schedule_kst": "09:00",
+  "airline_only": "AM",
+  "allow_inbound_nonstop": true
 }
