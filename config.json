@@ -1,0 +1,17 @@
+{
+  "origin": "ICN",
+  "destination": "MEX",
+  "outbound_date": "2027-04-05",
+  "arrival_date": "2027-04-16",
+  "return_departure_candidates": [
+    "2027-04-14",
+    "2027-04-15"
+  ],
+  "adults": 8,
+  "cabin": "economy",
+  "airline_preference": "AM",
+  "outbound_preferred_stops": 0,
+  "inbound_preferred_stops": 1,
+  "currency": "KRW",
+  "schedule_kst": "09:00"
+}
