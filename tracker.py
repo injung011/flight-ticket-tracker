@@ -5,12 +5,15 @@ from zoneinfo import ZoneInfo
 c=json.loads(Path("config.json").read_text())
 today=datetime.datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
 if today>=c["outbound_date"]: raise SystemExit("Tracking period ended")
-key=os.environ["SERPAPI_API_KEY"]
+key=os.environ["SERPAPI_API_KEY"].strip()
+if not key: raise RuntimeError("SERPAPI_API_KEY is empty")
 def search(**kw):
     p=dict(engine="google_flights",api_key=key,currency="KRW",hl="en",gl="kr",adults=c["adults"],travel_class=1,include_airlines="AM",type=1,departure_id=c["origin"],arrival_id=c["destination"],outbound_date=c["outbound_date"])
     p.update(kw)
     with urllib.request.urlopen("https://serpapi.com/search.json?"+urllib.parse.urlencode(p),timeout=90) as r: d=json.load(r)
-    if d.get("error"): raise RuntimeError("Flight provider returned an error")
+    if d.get("error"):
+        detail=str(d["error"]).replace(key,"[REDACTED]") if key else "Missing API key"
+        raise RuntimeError("Flight provider: "+detail)
     return d.get("best_flights",[])+d.get("other_flights",[])
 def valid(x):
     return bool(x.get("flights")) and all(str(f.get("flight_number","")).startswith("AM ") for f in x["flights"])
