@@ -8,18 +8,21 @@ if today>=c["outbound_date"]: raise SystemExit("Tracking period ended")
 key=os.environ["SERPAPI_API_KEY"].strip()
 if not key: raise RuntimeError("SERPAPI_API_KEY is empty")
 def search(**kw):
-    p=dict(engine="google_flights",api_key=key,currency="KRW",hl="en",gl="kr",adults=c["adults"],travel_class=1,include_airlines="AM",type=1,departure_id=c["origin"],arrival_id=c["destination"],outbound_date=c["outbound_date"])
+    p=dict(engine="google_flights",api_key=key,currency="KRW",hl="en",gl="kr",adults=1,travel_class=1,type=1,departure_id=c["origin"],arrival_id=c["destination"],outbound_date=c["outbound_date"])
     p.update(kw)
     with urllib.request.urlopen("https://serpapi.com/search.json?"+urllib.parse.urlencode(p),timeout=90) as r: d=json.load(r)
+    if d.get("error") and "hasn't returned any results" in str(d["error"]):
+        print("No results for this query; trying next candidate")
+        return []
     if d.get("error"):
         detail=str(d["error"]).replace(key,"[REDACTED]") if key else "Missing API key"
         raise RuntimeError("Flight provider: "+detail)
     return d.get("best_flights",[])+d.get("other_flights",[])
 def valid(x):
-    return bool(x.get("flights")) and all(str(f.get("flight_number","")).startswith("AM ") for f in x["flights"])
+    return bool(x.get("flights")) and all(str(f.get("flight_number","")).startswith(("AM ","AM0","AM1","AM2","AM3","AM4","AM5","AM6","AM7","AM8","AM9")) for f in x["flights"])
 offers=[]
 for day in c["return_departure_candidates"]:
-    for out in search(return_date=day):
+    for out in sorted(search(return_date=day),key=lambda x:(len(x.get("flights",[])),x.get("price",10**12))):
         if not valid(out) or not out.get("departure_token"): continue
         # Limit to one outbound selection per candidate date to stay within quota.
         for back in search(return_date=day,departure_token=out["departure_token"]):
@@ -43,7 +46,7 @@ with open("docs/prices.csv","w",newline="") as f:
 validrows=[r for r in rows if r[1] is not None]
 body=f"{today} | ICN-MEX | Aeromexico | 8 adults\n"
 if best:
-    body+=f"Indicative fare per person: KRW {best[2]:,}\nEstimated total: KRW {best[2]*8:,}\nLowest recorded: KRW {min(r[1] for r in validrows):,}\n"
+    body+=f"Indicative fare per person: KRW {best[2]:,}\nEstimated total (8 seats not verified): KRW {best[2]*8:,}\nLowest recorded: KRW {min(r[1] for r in validrows):,}\n"
     prev=[r for r in validrows if r[0]<today]
     if prev: body+=f"Change vs last available quote: KRW {best[2]-prev[-1][1]:+,}\n"
 else: body+="No matching quote found. This is not a zero fare.\n"
