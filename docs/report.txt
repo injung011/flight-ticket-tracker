@@ -1,6 +1,6 @@
-2026-12-29 | ICN-MEX | Aeromexico | 8 adults
-Indicative fare per person: KRW 2,930,845
-Estimated total (8 seats not verified): KRW 23,446,760
-Lowest recorded: KRW 2,930,845
-Change vs last available quote: KRW -10,855
+2026-12-30 | ICN-MEX | Aeromexico | 8 adults
+Indicative fare per person: KRW 2,930,609
+Estimated total (8 seats not verified): KRW 23,444,872
+Lowest recorded: KRW 2,930,609
+Change vs last available quote: KRW -236
 https://github.com/injung011/flight-ticket-tracker/blob/main/docs/prices.csv
